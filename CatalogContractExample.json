@@ -1,0 +1,39 @@
+{
+  "videos": [
+    {
+      "id": "video-001",
+      "title": "Example title",
+      "streamUrl": "https://cdn.example.org/video.mp4",
+      "description": "Description",
+      "thumbnailUrl": "https://cdn.example.org/poster.jpg",
+      "duration": "03:42",
+      "views": "12K",
+      "likes": "900",
+      "date": "2026-10-01",
+      "category": "Featured",
+      "pageUrl": "https://catalog.example.org/videos/video-001",
+      "previewUrl": "https://cdn.example.org/preview.mp4",
+      "qualities": [
+        { "height": 1080, "url": "https://cdn.example.org/video-1080.mp4" },
+        { "height": 720, "url": "https://cdn.example.org/video-720.mp4" }
+      ],
+      "progress": 0.25
+    }
+  ],
+  "reels": [
+    {
+      "id": "reel-001",
+      "videoURL": "https://cdn.example.org/reel.mp4",
+      "fallbackURL": "https://cdn.example.org/reel-fallback.mp4",
+      "downloadURL": "https://cdn.example.org/reel.mp4",
+      "title": "Example reel",
+      "thumbURL": "https://cdn.example.org/reel.jpg",
+      "avatarURL": "https://cdn.example.org/avatar.jpg",
+      "author": "Example profile",
+      "views": 2300,
+      "likes": 180,
+      "durationSeconds": 21,
+      "tags": ["example", "video"]
+    }
+  ]
+}
