@@ -1,0 +1,79 @@
+name: Build iOS App
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build SwiftUI App
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          xcodebuild -version
+
+      - name: List project files
+        run: |
+          find . -maxdepth 3 -type f \
+            \( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "Package.swift" \)
+
+      - name: Resolve Swift packages
+        run: |
+          if ls *.xcworkspace >/dev/null 2>&1; then
+            WORKSPACE=$(find . -maxdepth 2 -name "*.xcworkspace" | head -1)
+            xcodebuild -resolvePackageDependencies \
+              -workspace "$WORKSPACE"
+          elif ls *.xcodeproj >/dev/null 2>&1; then
+            PROJECT=$(find . -maxdepth 2 -name "*.xcodeproj" | head -1)
+            xcodebuild -resolvePackageDependencies \
+              -project "$PROJECT"
+          fi
+
+      - name: Build
+        run: |
+          PROJECT=$(find . -maxdepth 2 -name "*.xcodeproj" | head -1)
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme VXTUBE \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package app
+        run: |
+          mkdir -p artifacts
+
+          APP_PATH=$(find build/Build/Products \
+            -type d \
+            -name "*.app" \
+            | head -1)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "❌ .app not found"
+            exit 1
+          fi
+
+          echo "Found app:"
+          echo "$APP_PATH"
+
+          zip -r artifacts/VXTUBE-iOS.app.zip "$APP_PATH"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VXTUBE-iOS-Build
+          path: artifacts/VXTUBE-iOS.app.zip
